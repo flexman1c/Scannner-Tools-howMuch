@@ -1,0 +1,73 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+-- Create GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "ToolCounterGui"
+gui.ResetOnSpawn = false
+gui.Parent = player:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromScale(0.18, 0.08)
+frame.Position = UDim2.fromScale(0.01, 0.05)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.BorderSizePixel = 0
+frame.Parent = gui
+frame.Active = true
+frame.Draggable = true
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 10)
+corner.Parent = frame
+
+local label = Instance.new("TextLabel")
+label.Size = UDim2.fromScale(1, 1)
+label.BackgroundTransparency = 1
+label.TextColor3 = Color3.fromRGB(255, 255, 255)
+label.TextScaled = true
+label.Font = Enum.Font.GothamBold
+label.Text = "Tools: 0"
+label.Parent = frame
+
+-- Count tools
+local function countTools()
+    local count = 0
+
+    for _, item in ipairs(player.Backpack:GetChildren()) do
+        if item:IsA("Tool") then
+            count += 1
+        end
+    end
+
+    if player.Character then
+        for _, item in ipairs(player.Character:GetChildren()) do
+            if item:IsA("Tool") then
+                count += 1
+            end
+        end
+    end
+
+    return count
+end
+
+-- Update GUI
+local function update()
+    label.Text = "Tools: " .. countTools()
+end
+
+-- Events
+player.Backpack.ChildAdded:Connect(update)
+player.Backpack.ChildRemoved:Connect(update)
+
+player.CharacterAdded:Connect(function()
+    task.wait(0.1)
+    update()
+end)
+
+-- Loop fallback
+task.spawn(function()
+    while true do
+        update()
+        task.wait(1)
+    end
+end)
